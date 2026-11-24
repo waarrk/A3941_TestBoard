@@ -21,6 +21,7 @@ STM32CubeIDE 付属の arm-none-eabi-gcc，make，STM32_Programmer_CLI を使う
 | `make` | 両方のファームをビルド |
 | `make flash-test` | テスト用 [FW/a3941_testboard](FW/a3941_testboard) を書き込む |
 | `make flash-cmdvel` | cmd_vel 用 [FW/a3941_cmdvel](FW/a3941_cmdvel) を書き込む |
+| `make monitor` | テスト用の結果を ST-LINK 越しに表示．他に `make sine`（全台同時），`make step`（全台同時），`make stop`，`make duty DUTY=50`，`make duty M=1 DUTY=50`．[FW/a3941_testboard](FW/a3941_testboard) |
 | `make host-test` | cmd_vel 用の受信フレームと運動学を PC 上で試験 |
 | `make clean` | ビルド結果を消す |
 

@@ -26,7 +26,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "selftest.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -36,12 +36,7 @@
 
 /* Private define ------------------------------------------------------------*/
 /* USER CODE BEGIN PD */
-#define MOTOR_DUTY_PERCENT 100U
-/* 起動電流で VDS の短絡検出が掛からないよう，デューティを 1 % ずつ上げる */
-#define MOTOR_RAMP_STEP_MS 20U
-/* 切り分け用．ラッチした故障を RESET の短いパルスで定期的に解除する */
-#define FAULT_CLEAR_MS 1000U
-#define LED_BLINK_MS 500U
+
 /* USER CODE END PD */
 
 /* Private macro -------------------------------------------------------------*/
@@ -63,54 +58,7 @@ void SystemClock_Config(void);
 
 /* Private user code ---------------------------------------------------------*/
 /* USER CODE BEGIN 0 */
-typedef struct {
-  GPIO_TypeDef *reset_port;
-  uint16_t reset_pin;
-  GPIO_TypeDef *phase_port;
-  uint16_t phase_pin;
-  TIM_HandleTypeDef *htim;
-  uint32_t channel;
-} Motor;
 
-static const Motor motors[] = {
-  { RESET_1_GPIO_Port, RESET_1_Pin, PHASE_1_GPIO_Port, PHASE_1_Pin, &htim15, TIM_CHANNEL_1 },
-  { RESET_2_GPIO_Port, RESET_2_Pin, PHASE_2_GPIO_Port, PHASE_2_Pin, &htim15, TIM_CHANNEL_2 },
-  { RESET_3_GPIO_Port, RESET_3_Pin, PHASE_3_GPIO_Port, PHASE_3_Pin, &htim16, TIM_CHANNEL_1 },
-  { RESET_4_GPIO_Port, RESET_4_Pin, PHASE_4_GPIO_Port, PHASE_4_Pin, &htim17, TIM_CHANNEL_1 },
-};
-
-/* A3941 は PWMH が High 固定．PWML のデューティで駆動し，PWML Low で同期整流の
-   スローディケイ（ブレーキ）になる．RESET Low は V5 が止まり ISO7730 の出力側の電源が
-   落ちて RESET を保てないため，常に High にする */
-static void Motors_Set(uint32_t percent)
-{
-  for (uint32_t i = 0; i < sizeof motors / sizeof motors[0]; i++)
-  {
-    const Motor *m = &motors[i];
-    uint32_t duty = (__HAL_TIM_GET_AUTORELOAD(m->htim) + 1U) * percent / 100U;
-    __HAL_TIM_SET_COMPARE(m->htim, m->channel, duty);
-    HAL_GPIO_WritePin(m->phase_port, m->phase_pin, GPIO_PIN_SET);
-    HAL_GPIO_WritePin(m->reset_port, m->reset_pin, GPIO_PIN_SET);
-  }
-}
-
-/* RESET を tRES（0.1〜3.5 µs）より短く Low にすると，V5 を止めずにラッチした故障だけが
-   解除される．NOP 32個で 0.5〜1.5 µs．割り込みで延びると V5 が止まるので禁止する．
-   RESET_1〜3 は同じポートにある */
-static void Motors_ClearFault(void)
-{
-  const uint32_t c = RESET_1_Pin | RESET_2_Pin | RESET_3_Pin;
-  __disable_irq();
-  RESET_1_GPIO_Port->BRR = c;
-  RESET_4_GPIO_Port->BRR = RESET_4_Pin;
-  __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP();
-  __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP();
-  __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP();
-  __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP(); __NOP();
-  RESET_1_GPIO_Port->BSRR = c;
-  RESET_4_GPIO_Port->BSRR = RESET_4_Pin;
-  __enable_irq();
-}
 /* USER CODE END 0 */
 
 /**
@@ -169,13 +117,7 @@ int main(void)
   {
     Error_Handler();
   }
-  HAL_GPIO_WritePin(LED_1_GPIO_Port, LED_1_Pin, GPIO_PIN_SET);
-
-  uint32_t duty = 0;
-  Motors_Set(duty);
-  uint32_t led_tick = HAL_GetTick();
-  uint32_t ramp_tick = led_tick;
-  uint32_t fault_tick = led_tick;
+  SelfTest_Run();
   /* USER CODE END 2 */
 
   /* Infinite loop */
@@ -185,23 +127,6 @@ int main(void)
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
-    uint32_t now = HAL_GetTick();
-    if (now - led_tick >= LED_BLINK_MS)
-    {
-      led_tick += LED_BLINK_MS;
-      HAL_GPIO_TogglePin(LED_1_GPIO_Port, LED_1_Pin);
-      HAL_GPIO_TogglePin(LED_2_GPIO_Port, LED_2_Pin);
-    }
-    if (duty < MOTOR_DUTY_PERCENT && now - ramp_tick >= MOTOR_RAMP_STEP_MS)
-    {
-      ramp_tick += MOTOR_RAMP_STEP_MS;
-      Motors_Set(++duty);
-    }
-    if (now - fault_tick >= FAULT_CLEAR_MS)
-    {
-      fault_tick += FAULT_CLEAR_MS;
-      Motors_ClearFault();
-    }
   }
   /* USER CODE END 3 */
 }

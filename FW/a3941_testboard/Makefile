@@ -7,7 +7,7 @@ export PATH := $(TOOLS_BIN):$(PATH)
 BUILD_TYPE ?= Debug
 BUILD_DIR := build/$(BUILD_TYPE)
 
-.PHONY: all flash clean
+.PHONY: all flash monitor step sine stop duty clean
 
 all: $(BUILD_DIR)/Makefile
 	cmake --build $(BUILD_DIR)
@@ -17,6 +17,21 @@ $(BUILD_DIR)/Makefile:
 
 flash: all
 	"$(PROGRAMMER)" -c port=SWD -w $(BUILD_DIR)/$(PROJECT).elf -v -rst
+
+monitor: all
+	python3 tools/stlink.py monitor
+
+step: all
+	python3 tools/stlink.py step
+
+sine: all
+	python3 tools/stlink.py sine
+
+stop: all
+	python3 tools/stlink.py stop
+
+duty: all
+	python3 tools/stlink.py duty $(M) $(DUTY)
 
 clean:
 	rm -rf build

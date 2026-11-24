@@ -1,4 +1,4 @@
-.PHONY: all test cmdvel flash-test flash-cmdvel host-test clean
+.PHONY: all test cmdvel flash-test flash-cmdvel monitor step sine stop duty host-test clean
 
 all: test cmdvel
 
@@ -13,6 +13,21 @@ flash-test:
 
 flash-cmdvel:
 	$(MAKE) -C FW/a3941_cmdvel flash
+
+monitor:
+	$(MAKE) -C FW/a3941_testboard monitor
+
+step:
+	$(MAKE) -C FW/a3941_testboard step
+
+sine:
+	$(MAKE) -C FW/a3941_testboard sine
+
+stop:
+	$(MAKE) -C FW/a3941_testboard stop
+
+duty:
+	$(MAKE) -C FW/a3941_testboard duty M=$(M) DUTY=$(DUTY)
 
 host-test:
 	$(MAKE) -C FW/a3941_cmdvel host-test
