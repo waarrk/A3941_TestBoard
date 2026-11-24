@@ -1,20 +1,13 @@
 # a3941_testboard
 
-A3941 テストボード（[回路図](../../HW/A3941_TestBoard.pdf)）の STM32G0B1CBT6 用 STM32CubeMX プロジェクト．
+A3941 テストボード（[回路図](../../HW/A3941_TestBoard.pdf)）の STM32G0B1CBT6 用 STM32CubeMX プロジェクト．モータを回して確かめるだけのファーム．ROS 2 の cmd_vel で動かすファームは [a3941_cmdvel](../a3941_cmdvel)．
 ピン割り当てはネットリスト [HW/A3941_TestBoard](../../HW/A3941_TestBoard) に合わせた．
 
-## ビルド
+## ビルドと書き込み
 
-STM32CubeIDE 付属の arm-none-eabi-gcc と make を使う．
+STM32CubeIDE 付属の arm-none-eabi-gcc，make，STM32_Programmer_CLI を使う．書き込みは ST-LINK の SWD．
 
-```sh
-P=/Applications/STM32CubeIDE.app/Contents/Eclipse/plugins
-export PATH="$(echo $P/*gnu-tools-for-stm32.*.macosaarch64_*/tools/bin):$(echo $P/*externaltools.make.macosaarch64_*/tools/bin):$PATH"
-cmake -S . -B build/Debug -G "Unix Makefiles" -DCMAKE_TOOLCHAIN_FILE=cmake/gcc-arm-none-eabi.cmake -DCMAKE_BUILD_TYPE=Debug
-cmake --build build/Debug
-```
-
-出力は `build/Debug/a3941_testboard.elf`．
+リポジトリ直下の `make test`，`make flash-test` で，このフォルダの `make`，`make flash` を呼ぶ．
 
 ## 設定
 

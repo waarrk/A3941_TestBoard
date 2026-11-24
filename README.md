@@ -8,7 +8,23 @@ A3941 4チャネルのブラシ付き DC モータ駆動テストボード．D1K
 | [HW/A3941_TestBoard](HW/A3941_TestBoard) | EAGLE 9.7.0 のネットリスト |
 | [HW/BOM/A3941_TestBoard.xlsx](HW/BOM/A3941_TestBoard.xlsx) | BOM．2026/11/06 書き出し |
 | [HW/BOM/A3941_TestBoard_実装部品対応表.xlsx](HW/BOM/A3941_TestBoard_実装部品対応表.xlsx) | 発注品と部品番号の対応 |
-| [FW/a3941_testboard](FW/a3941_testboard) | STM32G0B1CBT6 の STM32CubeMX プロジェクト |
+| [FW/a3941_testboard](FW/a3941_testboard) | モータを回して確かめるファーム．STM32G0B1CBT6 の STM32CubeMX プロジェクト |
+| [FW/a3941_cmdvel](FW/a3941_cmdvel) | ROS 2 の cmd_vel で動かすファーム |
+| [ROS/a3941_cmd_vel_bridge](ROS/a3941_cmd_vel_bridge) | cmd_vel を USART でボードへ送る ROS 2 ノード |
+
+## ビルドと書き込み
+
+STM32CubeIDE 付属の arm-none-eabi-gcc，make，STM32_Programmer_CLI を使う．書き込みは ST-LINK の SWD．
+
+| コマンド | 動作 |
+| --- | --- |
+| `make` | 両方のファームをビルド |
+| `make flash-test` | テスト用 [FW/a3941_testboard](FW/a3941_testboard) を書き込む |
+| `make flash-cmdvel` | cmd_vel 用 [FW/a3941_cmdvel](FW/a3941_cmdvel) を書き込む |
+| `make host-test` | cmd_vel 用の受信フレームと運動学を PC 上で試験 |
+| `make clean` | ビルド結果を消す |
+
+## 発注表と対応表
 
 発注表と対応表のスクリプトは D1K_PowerAssistDevice にある．Handle 基板と合わせて発注したため．対応表は D1K_PowerAssistDevice で次を実行して作り直す．
 
