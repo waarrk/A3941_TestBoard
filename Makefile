@@ -1,4 +1,4 @@
-.PHONY: all test cmdvel flash-test flash-cmdvel monitor step sine stop duty host-test clean
+.PHONY: all test cmdvel flash-test flash-cmdvel monitor step sine stop duty drive plot host-test clean
 
 all: test cmdvel
 
@@ -28,6 +28,12 @@ stop:
 
 duty:
 	$(MAKE) -C FW/a3941_testboard duty M=$(M) DUTY=$(DUTY)
+
+drive:
+	$(MAKE) -C FW/a3941_cmdvel drive PORT=$(PORT)
+
+plot:
+	$(MAKE) -C FW/a3941_cmdvel plot PORT=$(PORT)
 
 host-test:
 	$(MAKE) -C FW/a3941_cmdvel host-test

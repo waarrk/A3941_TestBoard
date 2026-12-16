@@ -22,6 +22,8 @@ STM32CubeIDE 付属の arm-none-eabi-gcc，make，STM32_Programmer_CLI を使う
 | `make flash-test` | テスト用 [FW/a3941_testboard](FW/a3941_testboard) を書き込む |
 | `make flash-cmdvel` | cmd_vel 用 [FW/a3941_cmdvel](FW/a3941_cmdvel) を書き込む |
 | `make monitor` | テスト用の結果を ST-LINK 越しに表示．他に `make sine`（全台同時），`make step`（全台同時），`make stop`，`make duty DUTY=50`，`make duty M=1 DUTY=50`．[FW/a3941_testboard](FW/a3941_testboard) |
+| `make drive` | cmd_vel 用をキーボードで動かす．USB シリアルから USART2 へ直接送る．w・s・a・d で前後左右，q・e で旋回．`PORT=/dev/cu.usbserial-…` で指定 |
+| `make plot` | エンコーダから /odom と同じオドメトリを計算し，軌跡と速度を matplotlib でリアルタイムに描く．同じウィンドウで `make drive` と同じキー操作ができ，キーを離すと止まる．↑↓・←→ で並進・旋回の速さを変え |
 | `make host-test` | cmd_vel 用の受信フレームと運動学を PC 上で試験 |
 | `make clean` | ビルド結果を消す |
 

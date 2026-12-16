@@ -3,12 +3,14 @@
 <package format="3">
   <name>a3941_cmd_vel_bridge</name>
   <version>0.1.0</version>
-  <description>cmd_vel を USART で A3941 テストボードへ送る</description>
+  <description>cmd_vel を USART で A3941 テストボードへ送り，エンコーダから odom を出す</description>
   <maintainer email="waarrk@xtrifle.com">Yusaku Washio</maintainer>
   <license>Proprietary</license>
 
   <exec_depend>rclpy</exec_depend>
   <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
   <exec_depend>python3-serial</exec_depend>
 
   <test_depend>python3-pytest</test_depend>

@@ -48,6 +48,7 @@ target_sources(${CMAKE_PROJECT_NAME} PRIVATE
     App/Src/cmdvel.c
     App/Src/drive.c
     App/Src/frame.c
+    App/Src/velocity.c
 )
 
 # Add include paths

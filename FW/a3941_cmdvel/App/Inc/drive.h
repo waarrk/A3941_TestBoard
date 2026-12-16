@@ -7,9 +7,14 @@
 #define DRIVE_WHEELS 3U
 
 typedef struct {
-  int32_t percent[DRIVE_WHEELS];
+  int32_t permille[DRIVE_WHEELS];
 } WheelDuty;
 
-WheelDuty Drive_Duty(CmdVel cmd, int32_t center_to_wheel_mm, int32_t speed_max_mm_s);
+typedef struct {
+  int32_t mm_s[DRIVE_WHEELS];
+} WheelSpeed;
+
+WheelSpeed Drive_Speed(CmdVel cmd, int32_t wheel_circle_mm, int32_t speed_max_mm_s);
+WheelDuty Drive_Duty(CmdVel cmd, int32_t wheel_circle_mm, int32_t speed_max_mm_s);
 
 #endif
