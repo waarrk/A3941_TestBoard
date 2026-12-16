@@ -127,6 +127,7 @@ class Plot:
         self.fig.canvas.mpl_connect("key_press_event", self.on_press)
         self.fig.canvas.mpl_connect("key_release_event", self.on_release)
         self.fig.canvas.mpl_connect("close_event", self.on_close)
+        self.fig.canvas.mpl_connect("figure_leave_event", lambda _event: self.held.stop())
         self.timer = self.fig.canvas.new_timer(interval=int(drive.SEND_PERIOD_S * 1000))
         self.timer.add_callback(self.step)
         self.timer.start()
@@ -135,7 +136,12 @@ class Plot:
         k = (event.key or "").lower()
         if k in drive.KEYS:
             self.held.press(k)
-        elif k in ("up", "down"):
+            return
+        if k not in ("up", "down", "right", "left", "r"):
+            self.held.stop()
+            return
+        self.held.other()
+        if k in ("up", "down"):
             step = 1 if k == "up" else -1
             self.linear_index = min(len(PERCENTS) - 1, max(0, self.linear_index + step))
         elif k in ("right", "left"):
@@ -150,7 +156,7 @@ class Plot:
 
     def on_close(self, _event):
         self.timer.stop()
-        self.held.release(self.held.key)
+        self.held.stop()
         os.write(self.port, drive.encode(0.0, 0.0, 0.0))
 
     def receive(self):

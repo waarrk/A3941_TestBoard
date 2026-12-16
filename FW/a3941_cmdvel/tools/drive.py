@@ -49,21 +49,32 @@ NAMES = {"w": "前進", "s": "後進", "a": "左", "d": "右", "q": "左旋回",
 
 
 class HeldKey:
-    """押されている移動のキー．離したイベントを取りこぼしても，押下のリピートが KEY_TIMEOUT_S 来なければ止める."""
+    """押されている移動のキー．離したイベントを取りこぼしても，押下のリピートが KEY_TIMEOUT_S 来なければ止める.
+
+    macOS は，押し続けているキーの途中で別のキーを押すと，前のキーのリピートを止める．
+    other() を呼んだ後は，離すイベントが来るまで保つ
+    """
 
     def __init__(self):
         self.key = " "
         self.time = 0.0
+        self.repeating = True
 
     def press(self, key):
-        self.key, self.time = key, time.monotonic()
+        self.key, self.time, self.repeating = key, time.monotonic(), True
+
+    def other(self):
+        self.repeating = False
 
     def release(self, key):
         if key == self.key:
             self.key = " "
 
+    def stop(self):
+        self.key = " "
+
     def current(self):
-        if time.monotonic() - self.time > KEY_TIMEOUT_S:
+        if self.repeating and time.monotonic() - self.time > KEY_TIMEOUT_S:
             self.key = " "
         return self.key
 
